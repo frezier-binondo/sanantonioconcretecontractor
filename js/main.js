@@ -59,8 +59,9 @@
     });
   });
 
-  // Simple form validation feedback
+  // Form validation + email notification to Fndpros@gmail.com
   const forms = document.querySelectorAll('form[data-validate]');
+  const NOTIFY_EMAIL = 'Fndpros@gmail.com';
   forms.forEach(function (form) {
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -73,17 +74,28 @@
           field.style.borderColor = '';
         }
       });
-      if (valid) {
-        // Placeholder: in production this would submit to a backend
-        const success = form.querySelector('.form-success');
-        if (success) {
-          success.style.display = 'block';
-          form.reset();
-        } else {
-          alert('Thank you! Your estimate request has been received. We will contact you shortly.');
-          form.reset();
+      if (!valid) return;
+
+      // Build mailto body from form fields for notification
+      var parts = [];
+      var formData = new FormData(form);
+      formData.forEach(function (value, key) {
+        if (String(value).trim()) {
+          parts.push(key + ': ' + String(value).trim());
         }
+      });
+      var subject = encodeURIComponent('Free Estimate Request — San Antonio Concrete');
+      var body = encodeURIComponent(parts.join('\n') || 'New estimate request');
+      var mailto = 'mailto:' + NOTIFY_EMAIL + '?subject=' + subject + '&body=' + body;
+
+      // Open email client so notification is sent to Fndpros@gmail.com
+      window.location.href = mailto;
+
+      var success = form.querySelector('.form-success');
+      if (success) {
+        success.style.display = 'block';
       }
+      form.reset();
     });
   });
 
